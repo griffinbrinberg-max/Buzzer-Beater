@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buzzer Beater</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: lively game night, a showman's confidence
+   IDEA: a stadium jumbotron that is also a theater marquee
+   PICTURE: the lit scoreboard card itself, bulbs round the frame, question on its face
+   COLOUR and TYPE: curtain red field, white board, electric blue accent; Bungee marquee + Archivo
+   LAYOUT: modest title, then the board fills the screen; stacks naturally on phones */
+:root{color-scheme:light dark;
+  --bg:light-dark(#b3122e,#2a0610);
+  --bg2:light-dark(#8e0c23,#1d040b);
+  --card:light-dark(#ffffff,#3b0c18);
+  --ink:light-dark(#1b0a0f,#fbeef0);
+  --soft:light-dark(#6b4a52,#d8b5bd);
+  --line:light-dark(#efdde1,#5a1d2c);
+  --blue:light-dark(#1f5cff,#7aa2ff);
+  --bulb:#ffe27a;
+  --ok:light-dark(#0b7a3e,#5fd69a);
+  --bad:light-dark(#c4122f,#ff7d93)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,var(--bg) 40%,var(--bg2) 100%) fixed;color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+header{text-align:center;padding:clamp(22px,4vw,44px) 16px 10px;color:#fff}
+h1{font:400 clamp(32px,7vw,52px)/1.05 Bungee,Impact,sans-serif;margin:0;letter-spacing:.01em;text-wrap:balance;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+header p{margin:8px 0 0;opacity:.9;font-size:16px}
+main{max-width:720px;margin:0 auto;padding:16px max(4vw,14px) 48px}
+.board{position:relative;background:var(--card);border-radius:22px;padding:clamp(26px,5vw,44px) clamp(20px,5vw,44px);box-shadow:0 18px 40px rgba(0,0,0,.35),inset 0 0 0 1px var(--line)}
+.bulbs{position:absolute;inset:8px;border-radius:16px;pointer-events:none;
+  background:
+   radial-gradient(circle,var(--bulb) 0 3px,transparent 3.5px) 0 0/22px 22px repeat-x,
+   radial-gradient(circle,var(--bulb) 0 3px,transparent 3.5px) 0 100%/22px 22px repeat-x;
+  opacity:.9;animation:blink 1.6s steps(2) infinite}
+@keyframes blink{50%{opacity:.45}}
+@media(prefers-reduced-motion:reduce){.bulbs{animation:none}}
+.top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 18px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-weight:600;font-size:13px;padding:4px 12px;border-radius:99px;background:var(--line);color:var(--ink)}
+.chip.cat{background:var(--blue);color:#fff}
+.score{font:400 18px Bungee,sans-serif;color:var(--blue);white-space:nowrap}
+.dots{display:flex;gap:6px;margin-bottom:22px}
+.dots i{flex:1;height:8px;border-radius:9px;background:var(--line)}
+.dots i.ok{background:var(--ok)}.dots i.bad{background:var(--bad)}.dots i.now{background:var(--blue)}
+.q{font-weight:800;font-size:clamp(22px,4.2vw,30px);line-height:1.25;margin:0 0 24px;text-wrap:balance}
+form{display:flex;gap:10px;flex-wrap:wrap}
+input{flex:1 1 240px;font:inherit;font-size:17px;padding:12px 16px;min-height:52px;border-radius:12px;border:2px solid var(--line);background:transparent;color:var(--ink)}
+input:focus{outline:none;border-color:var(--blue)}
+button{font:inherit;font-weight:800;font-size:16px;min-height:52px;padding:0 22px;border-radius:12px;border:0;cursor:pointer;background:var(--blue);color:#fff}
+button.ghost{background:transparent;color:var(--soft);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+.fb{margin-top:20px;padding:16px 18px;border-radius:14px;font-size:17px;display:none}
+.fb.show{display:block}
+.fb.ok{background:color-mix(in srgb,var(--ok) 14%,transparent);border:2px solid var(--ok)}
+.fb.bad{background:color-mix(in srgb,var(--bad) 12%,transparent);border:2px solid var(--bad)}
+.fb b{display:block;font-size:19px;margin-bottom:2px}
+.fb .row{display:flex;justify-content:flex-end;margin-top:12px}
+.big{font:400 clamp(64px,16vw,110px)/1 Bungee,sans-serif;color:var(--blue);text-align:center;margin:10px 0 4px}
+.verdict{text-align:center;font-size:20px;font-weight:800;margin:0 0 24px}
+.review{list-style:none;padding:0;margin:0 0 26px}
+.review li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.review .m{font-weight:800;font-size:18px}
+.review .m.ok{color:var(--ok)}.review .m.bad{color:var(--bad)}
+.review small{color:var(--soft);font-size:14px;display:block}
+.center{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.hint{color:var(--soft);font-size:14px;margin:14px 0 0}
+.lb{margin:0 0 26px;padding:18px;border-radius:14px;border:2px solid var(--line)}
+.lb h2{font:400 20px Bungee,sans-serif;margin:0 0 12px;color:var(--blue)}
+.lb form{margin-bottom:14px}
+.lb ol{margin:0;padding-left:28px}
+.lb li{padding:4px 0;display:flex;justify-content:space-between;gap:12px}
+.lb li b{white-space:nowrap}
+.lb .msg{color:var(--soft);font-size:14px;margin:6px 0 0}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header>
+  <h1>Buzzer Beater</h1>
+  <p>10 basketball questions on legends, teams and the rules. Type your answers. Small typos are fine.</p>
+</header>
+<main><section class="board" id="board" aria-live="polite"><div class="bulbs"></div><div id="view"></div></section></main>
+
+<script>
+{
+/* ====== STEP 3 OF THE GUIDE: paste your two Supabase values between the quotes ====== */
+const SUPABASE_URL = "PASTE_YOUR_PROJECT_URL_HERE";
+const SUPABASE_KEY = "PASTE_YOUR_PUBLISHABLE_KEY_HERE";
+/* ===================================================================================== */
+const db = (window.supabase && SUPABASE_URL.startsWith('https://') && !SUPABASE_KEY.startsWith('PASTE'))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY) : null;
+
+const BANK = {
+ "Legends": [
+  ["m","Which player was nicknamed “The Black Mamba”?",["Kobe Bryant","Kobe","Bryant"]],
+  ["h","Who scored 100 points in a single NBA game in 1962?",["Wilt Chamberlain","Wilt","Chamberlain"]],
+  ["h","Kobe Bryant wore number 8 and which other jersey number for the Lakers?",["24","twenty four","twenty-four"]],
+  ["m","Which player is nicknamed “The Greek Freak”?",["Giannis Antetokounmpo","Giannis","Antetokounmpo"]],
+  ["h","Which Celtics legend won 11 NBA championships as a player?",["Bill Russell","Russell"]],
+  ["m","Who passed Kareem Abdul-Jabbar in 2023 to become the NBA’s all-time leading scorer?",["LeBron James","LeBron","Lebron"]],
+  ["h","Which Utah Jazz power forward was nicknamed “The Mailman”?",["Karl Malone","Malone"]],
+  ["m","Which player was nicknamed “The Answer”?",["Allen Iverson","Iverson","AI"]],
+  ["h","What is Magic Johnson’s real first name?",["Earvin"]],
+  ["h","Who is the NBA’s all-time leader in career assists?",["John Stockton","Stockton"]],
+  ["m","Which Hall of Fame center was nicknamed “The Dream”?",["Hakeem Olajuwon","Hakeem","Olajuwon"]],
+  ["m","Kareem Abdul-Jabbar’s signature shot had what name?",["Skyhook","Sky hook"]],
+  ["m","Larry Bird spent his whole NBA career with which team?",["Boston Celtics","Celtics","Boston"]],
+  ["h","Who holds the NBA record for most career triple-doubles?",["Russell Westbrook","Westbrook"]]
+ ],
+ "Teams & Titles": [
+  ["m","How many NBA championships did Michael Jordan win with the Bulls?",["6","six"]],
+  ["h","Michael Jordan finished his career with which team?",["Washington Wizards","Wizards","Washington"]],
+  ["h","Before moving to Oklahoma City, the Thunder were which Seattle team?",["Seattle SuperSonics","SuperSonics","Sonics"]],
+  ["h","Which team drafted Kobe Bryant in 1996 before trading him to the Lakers?",["Charlotte Hornets","Hornets","Charlotte"]],
+  ["h","The Jazz played in which city before moving to Utah?",["New Orleans"]],
+  ["m","How many regular-season games did the 2015–16 Golden State Warriors win to set the record?",["73","seventy three","seventy-three"]],
+  ["m","Which team won its first NBA title in 2019, beating the Warriors?",["Toronto Raptors","Raptors","Toronto"]],
+  ["m","Shaquille O’Neal won three straight titles from 2000 to 2002 with which team?",["Los Angeles Lakers","Lakers","LA Lakers"]],
+  ["h","The original 1992 “Dream Team” won Olympic gold in which city?",["Barcelona"]],
+  ["m","Which college did Michael Jordan play for?",["North Carolina","University of North Carolina","UNC","Tar Heels"]],
+  ["h","Stephen Curry played college basketball at which school?",["Davidson","Davidson College"]],
+  ["m","What is the name of the trophy given to the NBA champions?",["Larry O'Brien Trophy","Larry O'Brien","O'Brien Trophy"]],
+  ["h","Tim Duncan won all five of his championships with which team?",["San Antonio Spurs","Spurs","San Antonio"]],
+  ["m","Which team did LeBron James lead to a 2016 title after being down 3–1 in the Finals?",["Cleveland Cavaliers","Cavaliers","Cavs","Cleveland"]]
+ ],
+ "Rules & Records": [
+  ["m","How many seconds are on the NBA shot clock?",["24","twenty four","twenty-four"]],
+  ["m","How many feet high is a regulation basketball rim?",["10","ten"]],
+  ["m","How many personal fouls does it take to foul out of an NBA game?",["6","six"]],
+  ["m","How many minutes long is an NBA quarter?",["12","twelve"]],
+  ["h","In what year did the NBA first use the three-point line?",["1979"]],
+  ["m","Who invented basketball?",["James Naismith","Naismith"]],
+  ["h","In what year was basketball invented?",["1891"]],
+  ["h","What kind of baskets were used as the first hoops?",["Peach baskets","Peach basket","Peach"]],
+  ["m","Who holds the NBA record for most career three-pointers made?",["Stephen Curry","Steph Curry","Curry"]],
+  ["m","What is it called when a player reaches double digits in three stat categories in one game?",["Triple-double","Triple double"]],
+  ["m","What violation is called when a player takes too many steps without dribbling?",["Traveling","Travel","Travelling","Walking"]],
+  ["h","How many seconds can an offensive player stay in the paint at one time?",["3","three"]],
+  ["h","How many seconds does a team have to get the ball past half court in the NBA?",["8","eight"]],
+  ["m","What is a shot called that goes in without touching the rim or backboard?",["Swish"]]
+ ]
+};
+
+const $v = document.getElementById('view');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/&/g,' and ')
+  .replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim().replace(/^(the|a|an) /,'');
+const lev = (a, b) => {
+  const d = Array.from({length: a.length + 1}, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++)
+    d[i][j] = Math.min(d[i-1][j] + 1, d[i][j-1] + 1, d[i-1][j-1] + (a[i-1] === b[j-1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const isRight = (guess, alts) => {
+  const g = norm(guess); if (!g) return false;
+  return alts.some(alt => {
+    const n = norm(alt);
+    if (/^\d+$/.test(n)) return g === n;
+    const allow = n.length <= 3 ? 0 : n.length <= 6 ? 1 : n.length <= 12 ? 2 : 3;
+    return lev(g, n) <= allow;
+  });
+};
+
+let game, idx, results;
+
+function newGame() {
+  const cats = Object.keys(BANK);
+  let pool = [];
+  cats.forEach(c => shuffle(BANK[c]).slice(0, 3).forEach(q => pool.push({cat: c, q})));
+  const extraCat = cats[Math.floor(Math.random() * cats.length)];
+  const used = new Set(pool.map(p => p.q[1]));
+  const extra = shuffle(BANK[extraCat]).find(q => !used.has(q[1]));
+  pool.push({cat: extraCat, q: extra});
+  game = shuffle(pool); idx = 0; results = [];
+  ask();
+}
+
+function dots() {
+  return '<div class="dots" aria-hidden="true">' + game.map((_, i) =>
+    `<i class="${i < results.length ? (results[i].ok ? 'ok' : 'bad') : i === idx ? 'now' : ''}"></i>`).join('') + '</div>';
+}
+
+function ask() {
+  const {cat, q} = game[idx];
+  const score = results.filter(r => r.ok).length;
+  $v.innerHTML = `
+    <div class="top">
+      <div class="chips"><span class="chip cat">${esc(cat)}</span><span class="chip">${q[0] === 'h' ? 'Hard' : 'Medium'}</span><span class="chip">Question ${idx + 1} of ${game.length}</span></div>
+      <span class="score">${score} pts</span>
+    </div>
+    ${dots()}
+    <p class="q">${esc(q[1])}</p>
+    <form id="f" autocomplete="off">
+      <input id="a" type="text" placeholder="Type your answer" aria-label="Your answer" autocapitalize="off" spellcheck="false">
+      <button type="submit">Submit</button>
+      <button type="button" class="ghost" id="skip">Pass</button>
+    </form>
+    <div class="fb" id="fb"></div>`;
+  const inp = document.getElementById('a');
+  inp.focus({preventScroll: true});
+  document.getElementById('f').addEventListener('submit', e => { e.preventDefault(); if (inp.value.trim()) answer(inp.value); });
+  document.getElementById('skip').addEventListener('click', () => answer(''));
+}
+
+function answer(guess) {
+  const {cat, q} = game[idx];
+  const ok = isRight(guess, q[2]);
+  results.push({cat, q: q[1], guess, right: q[2][0], ok});
+  document.querySelectorAll('#f input, #f button').forEach(el => el.disabled = true);
+  const last = idx === game.length - 1;
+  const fb = document.getElementById('fb');
+  fb.className = 'fb show ' + (ok ? 'ok' : 'bad');
+  fb.innerHTML = `<b>${ok ? 'Correct!' : guess ? 'Not quite.' : 'Passed.'}</b>
+    ${ok ? 'The answer is' : 'The answer was'} <strong>${esc(q[2][0])}</strong>.
+    <div class="row"><button type="button" id="next">${last ? 'See my score' : 'Next question'}</button></div>`;
+  document.querySelector('.score').textContent = results.filter(r => r.ok).length + ' pts';
+  document.querySelector('.dots').outerHTML = dots();
+  const nb = document.getElementById('next');
+  nb.focus({preventScroll: true});
+  nb.addEventListener('click', () => { if (last) finish(); else { idx++; ask(); } });
+}
+
+function finish() {
+  const s = results.filter(r => r.ok).length;
+  const v = s === 10 ? 'Perfect game. Hall of Fame!' : s >= 8 ? 'All-Star performance.' : s >= 6 ? 'Solid. You made the playoffs.'
+    : s >= 4 ? 'Not bad. Keep shooting.' : 'Airball. Hit the gym and try again!';
+  $v.innerHTML = `
+    <div class="top"><div class="chips"><span class="chip cat">Final score</span></div></div>
+    <div class="big">${s}/${results.length}</div>
+    <p class="verdict">${v}</p>
+    <ul class="review">${results.map(r => `
+      <li><span class="m ${r.ok ? 'ok' : 'bad'}">${r.ok ? '✓' : '✗'}</span>
+      <div>${esc(r.q)}<small>${esc(r.cat)} · Answer: ${esc(r.right)}${r.ok ? '' : ' · You said: ' + (r.guess ? esc(r.guess) : 'passed')}</small></div></li>`).join('')}
+    </ul>
+    ${db ? `<section class="lb"><h2>Leaderboard</h2>
+      <form id="save" autocomplete="off"><input id="nm" maxlength="20" placeholder="Your name" aria-label="Your name"><button type="submit">Save my score</button></form>
+      <ol id="top"><li>Loading…</li></ol><p class="msg" id="msg"></p></section>` : ''}
+    <div class="center"><button type="button" id="again">Play again</button></div>
+    <p class="hint" style="text-align:center">Each game draws a new mix of 10 from ${Object.values(BANK).flat().length} questions.</p>`;
+  document.getElementById('again').addEventListener('click', newGame);
+  if (db) {
+    loadTop();
+    document.getElementById('save').addEventListener('submit', async e => {
+      e.preventDefault();
+      const name = document.getElementById('nm').value.trim().slice(0, 20);
+      const msg = document.getElementById('msg');
+      if (!name) { msg.textContent = 'Type a name first.'; return; }
+      document.querySelectorAll('#save input, #save button').forEach(el => el.disabled = true);
+      const { error } = await db.from('scores').insert({ name, score: s });
+      msg.textContent = error ? 'Could not save: ' + error.message : 'Saved! Nice game, ' + name + '.';
+      if (!error) loadTop();
+      else document.querySelectorAll('#save input, #save button').forEach(el => el.disabled = false);
+    });
+  }
+  document.getElementById('board').scrollIntoView({behavior: 'smooth', block: 'start'});
+}
+
+async function loadTop() {
+  const list = document.getElementById('top');
+  const { data, error } = await db.from('scores').select('name, score').order('score', { ascending: false }).order('created_at', { ascending: true }).limit(10);
+  if (error) { list.innerHTML = '<li>Leaderboard unavailable: ' + esc(error.message) + '</li>'; return; }
+  list.innerHTML = data.length ? data.map(r => `<li><span>${esc(r.name)}</span><b>${esc(r.score)}/10</b></li>`).join('') : '<li>No scores yet. Be the first!</li>';
+}
+
+newGame();
+}
+</script>
+</body>
+</html>
